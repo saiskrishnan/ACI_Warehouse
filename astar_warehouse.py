@@ -269,70 +269,12 @@ def astar_search(warehouse, start, end, heuristic_func):
     )
     return None, 0
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Grid Visualisation & Test Case Execution  
-# ─────────────────────────────────────────────────────────────────────────────
-def plot_path(warehouse, path, start, end, title):
-    """
-    Render the warehouse grid with the computed path overlaid.
-
-    Parameters
-    ----------
-    warehouse : numpy.ndarray
-        2-D binary grid (1 = free, 0 = obstacle).
-    path : list[tuple] or None
-        Sequence of (row, col) positions representing the route.
-    start : tuple (row, col)
-        Start cell (rendered green, labelled 'S').
-    end : tuple (row, col)
-        Goal cell (rendered red, labelled 'E').
-    title : str
-        Figure title.
-    """
-    rows, cols = warehouse.shape
-    grid = np.array(warehouse)
-
-    fig, ax = plt.subplots(figsize=(cols, rows))
-
-    for r in range(rows):
-        for c in range(cols):
-            color = 'lightgray' if grid[r, c] == 0 else 'white'
-            ax.add_patch(mpatches.Rectangle((c, r), 1, 1,
-                                            facecolor=color, edgecolor='black'))
-
-    # Start cell
-    ax.add_patch(mpatches.Rectangle(
-        (start[1], start[0]), 1, 1, facecolor='green', edgecolor='black', label='Start'))
-    ax.text(start[1] + 0.5, start[0] + 0.5, 'S',
-            ha='center', va='center', color='white', fontweight='bold')
-
-    # End cell
-    ax.add_patch(mpatches.Rectangle(
-        (end[1], end[0]), 1, 1, facecolor='red', edgecolor='black', label='End'))
-    ax.text(end[1] + 0.5, end[0] + 0.5, 'E',
-            ha='center', va='center', color='white', fontweight='bold')
-
-    # Path overlay
-    if path:
-        path_x = [p[1] + 0.5 for p in path]
-        path_y = [p[0] + 0.5 for p in path]
-        ax.plot(path_x, path_y, color='blue', linewidth=2,
-                marker='o', markersize=5, label='Path')
-
-    ax.set_xticks(np.arange(cols + 1))
-    ax.set_yticks(np.arange(rows + 1))
-    ax.set_xticklabels([])
-    ax.set_yticklabels([])
-    ax.set_xlim(0, cols)
-    ax.set_ylim(rows, 0)          # Invert y-axis: (0,0) at top-left
-    ax.set_aspect('equal', adjustable='box')
-    ax.set_title(title)
-    ax.grid(False)
-    ax.legend(loc='lower right')
-    plt.tight_layout()
-    plt.show()
-
+def format_path(path):
+    """Format path as [(row,col),\n (row,col),\n ...] for file output."""
+    if not path:
+        return "None"
+    inner = ',\n '.join(str(p) for p in path)
+    return f"[{inner}]"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Entry Point
@@ -348,7 +290,7 @@ if __name__ == "__main__":
         f.write("A* search\n")
 
 
-    log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "astar_log.txt")
+    log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "astar_log.log")
 
     # Clear log file at the start of each execution
     open(log_file, "w").close()
