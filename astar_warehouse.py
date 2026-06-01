@@ -387,11 +387,11 @@ if __name__ == "__main__":
                         efficient_heuristic = "Euclidean Distance"
                         efficient_path = path_e
                         efficient_cost = cost_e
-                elif path_manhattan_file:
+                elif path_m:
                     efficient_heuristic = "Manhattan Distance"
                     efficient_path = path_m
                     efficient_cost = cost_m
-                elif path_euclidean_file:
+                elif path_e:
                     efficient_heuristic = "Euclidean Distance"
                     efficient_path = path_e
                     efficient_cost = cost_e
@@ -412,9 +412,9 @@ if __name__ == "__main__":
             all_test_cases.extend(file_test_cases)
 
     # Clean up logging handlers
-for handler in logging.root.handlers[:]:
-    handler.close()
-    logging.root.removeHandler(handler)
-for handler in logger.handlers[:]:
-    handler.close()
-    logger.removeHandler(handler)
+    for handler in logging.root.handlers[:]:
+        handler.close()
+        logging.root.removeHandler(handler)
+    for handler in logger.handlers[:]:
+        handler.close()
+        logger.removeHandler(handler)
