@@ -17,46 +17,9 @@ import os
 import glob
 import re
 import datetime
-
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
-
-
-
-log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "astar_log.txt")
-
-# Clear log file at the start of each execution
-open(log_file, "w").close()
-
-with open(log_file, "a") as _f:
-    _f.write("\n" + "=" * 60 + "\n")
-    _f.write(f" NEW EXECUTION - {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')} \n")
-    _f.write("=" * 60 + "\n\n")
-
-# Root handler: write DEBUG+ to file only (no console noise)
-logging.basicConfig(
-    level=logging.DEBUG,
-    format='%(asctime)s | %(levelname)-8s | %(message)s',
-    datefmt='%Y-%m-%d %H:%M:%S',
-    handlers=[logging.FileHandler(log_file, mode='a')],
-)
-
-logger = logging.getLogger(__name__)
-logger.propagate = False        # Suppress propagation to root/console
-logger.setLevel(logging.DEBUG)
-
-# Detailed per-function formatter for step-by-step tracing
-_file_handler = logging.FileHandler(log_file, mode='a')
-_file_handler.setLevel(logging.DEBUG)
-_file_handler.setFormatter(logging.Formatter(
-    fmt='%(asctime)s | %(levelname)-8s | %(funcName)s:%(lineno)d | %(message)s',
-    datefmt='%Y-%m-%d %H:%M:%S',
-))
-
-# Guard against duplicate handlers on re-import
-if not any(isinstance(h, logging.FileHandler) for h in logger.handlers):
-    logger.addHandler(_file_handler)
 
 
 class Node:
@@ -209,7 +172,7 @@ def astar_search(warehouse, start, end, heuristic_func):
     open_list = []
     heapq.heappush(open_list, start_node)
 
-    # Best known g_cost to each visited position
+    # cost to reach current node
     g_score = {start: 0.0}
 
     # Fast O(1) membership check to prevent duplicate heap pushes
@@ -380,6 +343,40 @@ if __name__ == "__main__":
                              ) or glob.glob(os.path.join(script_dir, "InputPS*.txt"))
     output_file  = os.path.join(script_dir, "outputPS05.txt")
 
+    log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "astar_log.txt")
+
+    # Clear log file at the start of each execution
+    open(log_file, "w").close()
+
+    with open(log_file, "a") as _f:
+        _f.write("\n" + "=" * 60 + "\n")
+        _f.write(f" NEW EXECUTION - {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')} \n")
+        _f.write("=" * 60 + "\n\n")
+
+    # Root handler: write DEBUG+ to file only (no console noise)
+    logging.basicConfig(
+        level=logging.DEBUG,
+        format='%(asctime)s | %(levelname)-8s | %(message)s',
+        datefmt='%Y-%m-%d %H:%M:%S',
+        handlers=[logging.FileHandler(log_file, mode='a')],
+    )
+
+    logger = logging.getLogger(__name__)
+    logger.propagate = False        # Suppress propagation to root/console
+    logger.setLevel(logging.DEBUG)
+
+    # Detailed per-function formatter for step-by-step tracing
+    _file_handler = logging.FileHandler(log_file, mode='a')
+    _file_handler.setLevel(logging.DEBUG)
+    _file_handler.setFormatter(logging.Formatter(
+        fmt='%(asctime)s | %(levelname)-8s | %(funcName)s:%(lineno)d | %(message)s',
+        datefmt='%Y-%m-%d %H:%M:%S',
+    ))
+
+    # Guard against duplicate handlers on re-import
+    if not any(isinstance(h, logging.FileHandler) for h in logger.handlers):
+        logger.addHandler(_file_handler)
+
     if not input_files:
         print("No input file starting with 'inputPS' found in the script directory.")
     else:
@@ -475,3 +472,10 @@ if __name__ == "__main__":
                     f.write("\n")
 
             print(f"\nOutput written to: {output_file}")
+    # Clean up logging handlers
+for handler in logging.root.handlers[:]:
+    handler.close()
+    logging.root.removeHandler(handler)
+for handler in logger.handlers[:]:
+    handler.close()
+    logger.removeHandler(handler)
