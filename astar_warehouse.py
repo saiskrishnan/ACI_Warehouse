@@ -342,6 +342,11 @@ if __name__ == "__main__":
     input_files  = glob.glob(os.path.join(script_dir, "inputPS*.txt")
                              ) or glob.glob(os.path.join(script_dir, "InputPS*.txt"))
     output_file  = os.path.join(script_dir, "outputPS05.txt")
+    if os.path.exists(output_file):
+        os.remove(output_file)
+    with open(output_file, 'w') as f:
+        f.write("A* search\n")
+
 
     log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "astar_log.txt")
 
@@ -425,53 +430,45 @@ if __name__ == "__main__":
                 path_m, cost_m = astar_search(wh, s, e, manhattan_distance)
                 path_e, cost_e = astar_search(wh, s, e, euclidean_distance)
 
-                print(f"  Manhattan Path : {path_m}")
-                print(f"  Manhattan Cost : {cost_m:.2f}")
-                print(f"  Euclidean Path : {path_e}")
-                print(f"  Euclidean Cost : {cost_e:.2f}")
+                #print(f"  Manhattan Path : {path_m}")
+                #print(f"  Manhattan Cost : {cost_m:.2f}")
+                #print(f"  Euclidean Path : {path_e}")
+                #print(f"  Euclidean Cost : {cost_e:.2f}")
+
+                # Determine efficient heuristic (lower cost wins; tie goes to Euclidean)
+                if path_m and path_e:
+                    if cost_m < cost_e:
+                        efficient_heuristic = "Manhattan Distance"
+                        efficient_path = path_m
+                        efficient_cost = cost_m
+                    else:
+                        efficient_heuristic = "Euclidean Distance"
+                        efficient_path = path_e
+                        efficient_cost = cost_e
+                elif path_manhattan_file:
+                    efficient_heuristic = "Manhattan Distance"
+                    efficient_path = path_m
+                    efficient_cost = cost_m
+                elif path_euclidean_file:
+                    efficient_heuristic = "Euclidean Distance"
+                    efficient_path = path_e
+                    efficient_cost = cost_e
+                else:
+                    efficient_heuristic = "None"
+                    efficient_path = None
+                    efficient_cost = 0
+
+                with open(output_file, "a") as out_f:
+                    # Write results to output file
+                    out_f.write(f"Test Case {idx}\n")
+                    out_f.write("-" * 40 + "\n")
+                    out_f.write(f"{format_path(efficient_path)}\n")
+                    out_f.write(f"Efficient Heuristic : {efficient_heuristic}\n")
+                    out_f.write(f"Cost                : {efficient_cost:.2f}\n")
+                    out_f.write("\n")
 
             all_test_cases.extend(file_test_cases)
 
-        # ── Write output file ──────────────────────────────────────────────
-        if all_test_cases:
-            with open(output_file, "w") as f:
-                for i, (warehouse, start, end) in enumerate(all_test_cases, 1):
-                    path_m, cost_m = astar_search(warehouse, start, end, manhattan_distance)
-                    path_e, cost_e = astar_search(warehouse, start, end, euclidean_distance)
-
-                    # Pick the cheaper path; prefer Euclidean on a tie
-                    if cost_e <= cost_m:
-                        best_heuristic = "Euclidean"
-                        best_cost      = cost_e
-                        best_path      = path_e
-                    else:
-                        best_heuristic = "Manhattan"
-                        best_cost      = cost_m
-                        best_path      = path_m
-
-                    f.write(f"Test Case {i}\n")
-                    f.write("Path:\n")
-
-                    if best_path:
-                        if len(best_path) == 1:
-                            # Single-node path: start == end
-                            f.write(f"  [{best_path[0]}]\n")
-                        else:
-                            for j, node in enumerate(best_path):
-                                if j == 0:
-                                    f.write(f"  [{node},\n")
-                                elif j == len(best_path) - 1:
-                                    f.write(f"  {node}]\n")
-                                else:
-                                    f.write(f"  {node},\n")
-                    else:
-                        f.write("  No path found\n")
-
-                    f.write(f"Heuristic: {best_heuristic}\n")
-                    f.write(f"Cost: {best_cost:.2f}\n")
-                    f.write("\n")
-
-            print(f"\nOutput written to: {output_file}")
     # Clean up logging handlers
 for handler in logging.root.handlers[:]:
     handler.close()
